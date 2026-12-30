@@ -3,7 +3,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "ingestion/schemas/webhook_event.v1.json"
 FIXTURES_PATH = ROOT / "ingestion/fixtures/replay_events.jsonl"
 
