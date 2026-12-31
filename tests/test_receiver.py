@@ -83,7 +83,10 @@ def test_signed_non_json_lands_in_dead_letter(client, store):
     response = client.post(URL, content=body, headers=signed_headers(body))
     assert response.status_code == 202
     assert store.raw == []
-    assert store.dead_letter == [body]
+    assert len(store.dead_letter) == 1
+    saved_body, error = store.dead_letter[0]
+    assert saved_body == body
+    assert "json_invalid" in error
 
 
 def test_replaying_all_fixtures(client, store):

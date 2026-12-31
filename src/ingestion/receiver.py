@@ -10,7 +10,7 @@ from ingestion.signing import verify
 class InMemoryStore:
     def __init__(self) -> None:
         self.raw: list[bytes] = []
-        self.dead_letter: list[bytes] = []
+        self.dead_letter: list[tuple[bytes, str]] = []
 
     def save_event(self, event, body: bytes) -> None:
         self.raw.append(body)
@@ -40,13 +40,14 @@ def create_app(secret: str, store: InMemoryStore) -> FastAPI:
 
         # 3. The sender is genuine, so keep the body even if the event is bad.
         try:
-            parse_event(body)
-        except ValidationError:
-            store.dead_letter.append(body)
+            event = parse_event(body)
+        except ValidationError as exc:
+            error = exc.json(include_input=False, include_url=False)
+            store.save_dead_letter(body, error)
             return Response(status_code=202)
 
         # 4. Everything passed.
-        store.raw.append(body)
+        store.save_event(event, body)
         return Response(status_code=202)
 
     return app
