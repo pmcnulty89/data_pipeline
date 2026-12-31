@@ -4,11 +4,13 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Pat M", email = "pmcnulty89@gmail.com" }
+    { name = "Pat M" }
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.170.8",
     "pydantic>=2.14.4",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
@@ -20,6 +22,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
