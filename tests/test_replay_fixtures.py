@@ -9,7 +9,7 @@ from ingestion.events import parse_event
 
 # Build the path from this file's location, so the test works
 # no matter which folder you run pytest from.
-FIXTURE_FILE = Path(__file__).resolve().parents[1] / "ingestion" / "fixtures" / "replay_events.jsonl"
+FIXTURE_FILE = Path(__file__).resolve().parents[1] / "fixtures" / "replay_events.jsonl"
 
 
 def load_fixtures() -> list[dict]:
