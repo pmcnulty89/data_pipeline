@@ -12,6 +12,11 @@ class InMemoryStore:
         self.raw: list[bytes] = []
         self.dead_letter: list[bytes] = []
 
+    def save_event(self, event, body: bytes) -> None:
+        self.raw.append(body)
+
+    def save_dead_letter(self, body: bytes, error: str) -> None:
+        self.dead_letter.append((body, error))
 
 def create_app(secret: str, store: InMemoryStore) -> FastAPI:
     app = FastAPI()
