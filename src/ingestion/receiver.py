@@ -1,5 +1,7 @@
 import time
 
+import psycopg
+
 from fastapi import FastAPI, Request, Response
 from pydantic import ValidationError
 
@@ -17,6 +19,20 @@ class InMemoryStore:
 
     def save_dead_letter(self, body: bytes, error: str) -> None:
         self.dead_letter.append((body, error))
+
+def save_request(store: InMemoryStore, body: bytes) -> None:
+    try:
+        event = parse_event(body)
+    except ValidationError as exc:
+        error = exc.json(include_input=False, include_url=False)
+        store.save_dead_letter(body, error)
+        return
+
+    try:
+        store.save_event(event, body)
+    except psycopg.DataError:
+        # Retrying would fail the same way every time, so set it aside.
+        store.save_dead_letter(body, "payload cannot be stored as jsonb")        
 
 def create_app(secret: str, store: InMemoryStore) -> FastAPI:
     app = FastAPI()
@@ -40,14 +56,10 @@ def create_app(secret: str, store: InMemoryStore) -> FastAPI:
 
         # 3. The sender is genuine, so keep the body even if the event is bad.
         try:
-            event = parse_event(body)
-        except ValidationError as exc:
-            error = exc.json(include_input=False, include_url=False)
-            store.save_dead_letter(body, error)
-            return Response(status_code=202)
-
-        # 4. Everything passed.
-        store.save_event(event, body)
+            save_request(store, body)
+        except psycopg.OperationalError:
+            # The database is unavailable. A retry may work, so ask for one.
+            return Response(status_code=503)
         return Response(status_code=202)
-
+    
     return app
