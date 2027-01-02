@@ -15,11 +15,13 @@ class OrderCreatedData(StrictModel):
     amount_cents: Annotated[int, Field(gt=0)]
     status: Literal["created"]
 
+
 class PaymentSucceededData(StrictModel):
     order_id: Annotated[str, Field(pattern=r"^ord_[A-Za-z0-9_]+$")]
     customer_id: Annotated[str, Field(pattern=r"^cus_[A-Za-z0-9_]+$")]
     currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
     amount_cents: Annotated[int, Field(gt=0)]
+
 
 class RefundIssuedData(StrictModel):
     refund_id: Annotated[str, Field(pattern=r"^ref_[A-Za-z0-9_]+$")]

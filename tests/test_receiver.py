@@ -11,9 +11,7 @@ from ingestion.signing import sign
 SECRET = "test-secret"
 URL = "/webhooks/billing"
 # Use the same path as in test_replay_fixtures.py
-FIXTURE_FILE = (
-    Path(__file__).resolve().parents[1] / "fixtures" / "replay_events.jsonl"
-)
+FIXTURE_FILE = Path(__file__).resolve().parents[1] / "fixtures" / "replay_events.jsonl"
 
 
 def load_fixtures() -> list[dict]:

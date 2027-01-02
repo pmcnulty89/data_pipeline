@@ -36,13 +36,14 @@ def test_rejects_zero_amount():
     fields = [error["loc"][-1] for error in exc.value.errors()]
     assert fields == ["amount_cents"]
 
-def test_rejects_negative_amount ():
+
+def test_rejects_negative_amount():
     event = order_event()
     event["data"]["amount_cents"] = -1
     with pytest.raises(ValidationError) as exc:
         parse_event(json.dumps(event))
     fields = [error["loc"][-1] for error in exc.value.errors()]
-    assert fields == ["amount_cents"]  
+    assert fields == ["amount_cents"]
 
 
 def test_rejects_order_data_on_refund_event():
@@ -51,10 +52,11 @@ def test_rejects_order_data_on_refund_event():
     with pytest.raises(ValidationError):
         parse_event(json.dumps(event))
 
+
 def test_rejects_refunded_status_on_created_order():
     event = order_event()
     event["data"]["status"] = "refunded"
     with pytest.raises(ValidationError) as exc:
         parse_event(json.dumps(event))
     fields = [error["loc"][-1] for error in exc.value.errors()]
-    assert fields == ["status"]      
+    assert fields == ["status"]

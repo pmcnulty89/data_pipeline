@@ -24,8 +24,10 @@ def failed_fields(payload: dict) -> list[str]:
         parse_event(json.dumps(payload))
     except ValidationError as e:
         # One ValidationError can hold several errors. Each has a "loc" (location),
-        # such as ("order.created", "data", "amount_cents"). 
-        return sorted(str(err["loc"][-1]) if err["loc"] else "event_type" for err in e.errors())
+        # such as ("order.created", "data", "amount_cents").
+        return sorted(
+            str(err["loc"][-1]) if err["loc"] else "event_type" for err in e.errors()
+        )
     return []
 
 

@@ -5,8 +5,9 @@ MAX_AGE_SECONDS = 300
 
 
 def sign(body: bytes, secret: str, timestamp: int) -> str:
-    message =  str(timestamp).encode() + b"." + body
+    message = str(timestamp).encode() + b"." + body
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
 
 def verify(body: bytes, secret: str, timestamp: int, signature: str, now: int) -> bool:
     # abs() covers both directions: too old, or too far in the future.

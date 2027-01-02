@@ -1,8 +1,8 @@
 import time
 
 import psycopg
-
 from fastapi import FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
 from ingestion.events import parse_event
@@ -20,6 +20,7 @@ class InMemoryStore:
     def save_dead_letter(self, body: bytes, error: str) -> None:
         self.dead_letter.append((body, error))
 
+
 def save_request(store: InMemoryStore, body: bytes) -> None:
     try:
         event = parse_event(body)
@@ -32,7 +33,8 @@ def save_request(store: InMemoryStore, body: bytes) -> None:
         store.save_event(event, body)
     except psycopg.DataError:
         # Retrying would fail the same way every time, so set it aside.
-        store.save_dead_letter(body, "payload cannot be stored as jsonb")        
+        store.save_dead_letter(body, "payload cannot be stored as jsonb")
+
 
 def create_app(secret: str, store: InMemoryStore) -> FastAPI:
     app = FastAPI()
@@ -56,10 +58,9 @@ def create_app(secret: str, store: InMemoryStore) -> FastAPI:
 
         # 3. The sender is genuine, so keep the body even if the event is bad.
         try:
-            save_request(store, body)
+            await run_in_threadpool(save_request, store, body)
         except psycopg.OperationalError:
-            # The database is unavailable. A retry may work, so ask for one.
             return Response(status_code=503)
         return Response(status_code=202)
-    
+
     return app

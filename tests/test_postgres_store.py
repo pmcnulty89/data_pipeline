@@ -5,12 +5,10 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 
 from ingestion.events import parse_event
 from ingestion.postgres_store import PostgresStore
-
-from fastapi.testclient import TestClient
-
 from ingestion.receiver import create_app
 from ingestion.signing import sign
 
@@ -62,8 +60,11 @@ def test_dead_letter_keeps_exact_bytes(store):
     store.save_dead_letter(body, "some error")
 
     with psycopg.connect(store.dsn) as conn:
-        rows = conn.execute("SELECT body, error FROM raw.webhook_dead_letter").fetchall()
+        rows = conn.execute(
+            "SELECT body, error FROM raw.webhook_dead_letter"
+        ).fetchall()
     assert rows == [(body, "some error")]
+
 
 SECRET = "test-secret"
 URL = "/webhooks/billing"
@@ -96,6 +97,8 @@ def test_unstorable_event_lands_in_dead_letter(store, valid_body):
 
     with psycopg.connect(store.dsn) as conn:
         events = conn.execute("SELECT event_id FROM raw.webhook_events").fetchall()
-        dead = conn.execute("SELECT body, error FROM raw.webhook_dead_letter").fetchall()
+        dead = conn.execute(
+            "SELECT body, error FROM raw.webhook_dead_letter"
+        ).fetchall()
     assert events == []
-    assert dead == [(body, "payload cannot be stored as jsonb")]    
+    assert dead == [(body, "payload cannot be stored as jsonb")]
